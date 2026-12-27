@@ -1,0 +1,124 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071426">
+<title>WeatherGuard | Smart Weather Alert System</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-icon">☀</span> Weather<span>Guard</span></a>
+  <nav>
+    <a href="#weather">Weather</a>
+    <a href="#forecast">Forecast</a>
+    <a href="#alerts">Alerts</a>
+    <a href="#safety">Safety</a>
+  </nav>
+  <div class="auth-actions">
+    <button class="btn outline" id="loginBtn">Login</button>
+    <button class="btn primary" id="signupBtn">Sign Up</button>
+    <span id="userName"></span>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="hero-content">
+    <span class="eyebrow">SMART WEATHER INTELLIGENCE</span>
+    <h1>Stay Ahead of<br><span>Every Storm.</span></h1>
+    <p>Real-time weather insights, intelligent alerts and safety guidance to protect what matters most.</p>
+    <a class="btn primary" href="#weather">Explore Weather →</a>
+  </div>
+  <div class="hero-art">
+    <div class="sun"></div>
+    <div class="cloud cloud-one"></div>
+    <div class="cloud cloud-two"></div>
+    <div class="hero-temp">24°<small>Weather insights</small></div>
+  </div>
+</section>
+
+<section class="search-section" id="weather">
+  <div>
+    <span class="eyebrow">LIVE WEATHER</span>
+    <h2>Weather Dashboard</h2>
+    <p>Discover current conditions anywhere in the world.</p>
+  </div>
+  <div class="search-box">
+    <input id="cityInput" placeholder="Enter city name...">
+    <button class="btn primary" id="searchBtn">Search</button>
+    <button class="btn outline" id="locationBtn">◎ My Location</button>
+  </div>
+</section>
+
+<section class="weather-card">
+  <div class="weather-main">
+    <div><span id="cityName">Search a city</span><p id="weatherDescription">Live weather information</p></div>
+    <div class="temperature" id="temperature">--°</div>
+  </div>
+  <div class="weather-stats">
+    <div><span>Feels Like</span><strong id="feelsLike">--°</strong></div>
+    <div><span>Humidity</span><strong id="humidity">--%</strong></div>
+    <div><span>Wind Speed</span><strong id="wind">-- km/h</strong></div>
+    <div><span>UV Index</span><strong id="uv">--</strong></div>
+  </div>
+</section>
+
+<section id="forecast">
+  <div class="section-heading"><div><span class="eyebrow">UPCOMING CONDITIONS</span><h2>7-Day Forecast</h2></div></div>
+  <div class="forecast-grid" id="forecastGrid">
+    <p>Search a city to view the forecast.</p>
+  </div>
+</section>
+
+<section id="alerts">
+  <span class="eyebrow">WEATHER PROTECTION</span>
+  <h2>Weather Risk Monitor</h2>
+  <div class="feature-grid">
+    <article class="feature-card"><span>🌧️</span><h3>Rain Alert</h3><p>Monitor rainfall conditions and prepare for heavy showers.</p></article>
+    <article class="feature-card"><span>⛈️</span><h3>Storm Alert</h3><p>Stay informed about severe weather and storm risks.</p></article>
+    <article class="feature-card"><span>🌊</span><h3>Flood Awareness</h3><p>Understand flood risks and follow local safety advisories.</p></article>
+    <article class="feature-card"><span>🌪️</span><h3>Cyclone Awareness</h3><p>Learn about cyclone conditions and emergency preparation.</p></article>
+  </div>
+</section>
+
+<section id="safety">
+  <span class="eyebrow">BE PREPARED</span>
+  <h2>Weather Safety Guide</h2>
+  <div class="safety-grid">
+    <article><h3>⛈️ During a Storm</h3><p>Stay indoors, avoid exposed areas and follow official weather warnings.</p></article>
+    <article><h3>🌊 During Flooding</h3><p>Move to higher ground. Never walk or drive through floodwater.</p></article>
+    <article><h3>☀️ During Extreme Heat</h3><p>Drink water, stay cool and avoid direct sunlight during peak heat.</p></article>
+  </div>
+</section>
+
+<section class="account-section">
+  <span class="eyebrow">YOUR PERSONAL WEATHER SPACE</span>
+  <h2>My Weather Preferences</h2>
+  <div class="feature-grid">
+    <article class="feature-card"><h3>⭐ Favourite Cities</h3><input id="favoriteCity" placeholder="Add a city"><button class="btn primary" id="favoriteBtn">Save City</button><div id="favoriteList"></div></article>
+    <article class="feature-card"><h3>🔔 Alert Preferences</h3><label><input type="checkbox" id="browserAlerts"> Browser notifications</label><br><label><input type="checkbox" id="emailAlerts"> Email alerts</label><br><button class="btn primary" id="savePreferences">Save Preferences</button></article>
+    <article class="feature-card"><h3>📋 Alert History</h3><div id="alertHistory">No alerts yet.</div></article>
+  </div>
+</section>
+</main>
+
+<footer><strong>WeatherGuard</strong><p>Smart Weather Alert System · Stay informed. Stay safe.</p></footer>
+
+<div class="modal" id="authModal">
+ <div class="modal-content">
+  <button class="close" id="closeModal">×</button>
+  <h2 id="modalTitle">Login</h2>
+  <input id="authEmail" type="email" placeholder="Email address">
+  <input id="authPassword" type="password" placeholder="Password">
+  <button class="btn primary full" id="authSubmit">Continue</button>
+  <p id="authMessage"></p>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+</body>
+</html>

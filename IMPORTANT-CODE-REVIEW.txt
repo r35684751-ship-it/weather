@@ -1,0 +1,490 @@
+WEATHERGUARD ACTIVE FILE REVIEW
+
+========== package.json ==========
+{
+  "name": "weatherguard",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.90.0"
+  },
+  "devDependencies": {
+    "vite": "^7.3.0"
+  }
+}
+
+
+========== index.html ==========
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071426">
+<title>WeatherGuard | Smart Weather Alert System</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-icon">&#9728;</span> Weather<span>Guard</span></a>
+  <nav>
+    <a href="#weather">Weather</a>
+    <a href="#forecast">Forecast</a>
+    <a href="#alerts">Alerts</a>
+    <a href="#safety">Safety</a>
+  </nav>
+  <div class="auth-actions">
+    <button class="btn outline" id="loginBtn">Login</button>
+    <button class="btn primary" id="signupBtn">Sign Up</button>
+    <span id="userName"></span>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="hero-content">
+    <span class="eyebrow">SMART WEATHER INTELLIGENCE</span>
+    <h1>Stay Ahead of<br><span>Every Storm.</span></h1>
+    <p>Real-time weather insights, intelligent alerts and safety guidance to protect what matters most.</p>
+    <a class="btn primary" href="#weather">Explore Weather &#8594;</a>
+  </div>
+  <div class="hero-art">
+    <div class="sun"></div>
+    <div class="cloud cloud-one"></div>
+    <div class="cloud cloud-two"></div>
+    <div class="hero-temp">24&#176;<small>Weather insights</small></div>
+  </div>
+</section>
+
+<section class="search-section" id="weather">
+  <div>
+    <span class="eyebrow">LIVE WEATHER</span>
+    <h2>Weather Dashboard</h2>
+    <p>Discover current conditions anywhere in the world.</p>
+  </div>
+  <div class="search-box">
+    <input id="cityInput" placeholder="Enter city name...">
+    <button class="btn primary" id="searchBtn">Search</button>
+    <button class="btn outline" id="locationBtn">&#9678; My Location</button>
+  </div>
+</section>
+
+<section class="weather-card">
+  <div class="weather-main">
+    <div><span id="cityName">Search a city</span><p id="weatherDescription">Live weather information</p></div>
+    <div class="temperature" id="temperature">--&#176;</div>
+  </div>
+  <div class="weather-stats">
+    <div><span>Feels Like</span><strong id="feelsLike">--&#176;</strong></div>
+    <div><span>Humidity</span><strong id="humidity">--%</strong></div>
+    <div><span>Wind Speed</span><strong id="wind">-- km/h</strong></div>
+    <div><span>UV Index</span><strong id="uv">--</strong></div>
+  </div>
+</section>
+
+<section id="forecast">
+  <div class="section-heading"><div><span class="eyebrow">UPCOMING CONDITIONS</span><h2>7-Day Forecast</h2></div></div>
+  <div class="forecast-grid" id="forecastGrid">
+    <p>Search a city to view the forecast.</p>
+  </div>
+</section>
+
+<section id="alerts">
+  <span class="eyebrow">WEATHER PROTECTION</span>
+  <h2>Weather Risk Monitor</h2>
+  <div class="feature-grid">
+    <article class="feature-card"><span>???</span><h3>Rain Alert</h3><p>Monitor rainfall conditions and prepare for heavy showers.</p></article>
+    <article class="feature-card"><span>??</span><h3>Storm Alert</h3><p>Stay informed about severe weather and storm risks.</p></article>
+    <article class="feature-card"><span>??</span><h3>Flood Awareness</h3><p>Understand flood risks and follow local safety advisories.</p></article>
+    <article class="feature-card"><span>???</span><h3>Cyclone Awareness</h3><p>Learn about cyclone conditions and emergency preparation.</p></article>
+  </div>
+</section>
+
+<section id="safety">
+  <span class="eyebrow">BE PREPARED</span>
+  <h2>Weather Safety Guide</h2>
+  <div class="safety-grid">
+    <article><h3>?? During a Storm</h3><p>Stay indoors, avoid exposed areas and follow official weather warnings.</p></article>
+    <article><h3>?? During Flooding</h3><p>Move to higher ground. Never walk or drive through floodwater.</p></article>
+    <article><h3>?? During Extreme Heat</h3><p>Drink water, stay cool and avoid direct sunlight during peak heat.</p></article>
+  </div>
+</section>
+
+<section class="account-section">
+  <span class="eyebrow">YOUR PERSONAL WEATHER SPACE</span>
+  <h2>My Weather Preferences</h2>
+  <div class="feature-grid">
+    <article class="feature-card"><h3>? Favourite Cities</h3><input id="favoriteCity" placeholder="Add a city"><button class="btn primary" id="favoriteBtn">Save City</button><div id="favoriteList"></div></article>
+    <article class="feature-card"><h3>?? Alert Preferences</h3><label><input type="checkbox" id="browserAlerts"> Browser notifications</label><br><label><input type="checkbox" id="emailAlerts"> Email alerts</label><br><button class="btn primary" id="savePreferences">Save Preferences</button></article>
+    <article class="feature-card"><h3>?? Alert History</h3><div id="alertHistory">No alerts yet.</div></article>
+  </div>
+</section>
+</main>
+
+<footer><strong>WeatherGuard</strong><p>Smart Weather Alert System &#183; Stay informed. Stay safe.</p></footer>
+
+<div class="modal" id="authModal">
+ <div class="modal-content">
+  <button class="close" id="closeModal">&#215;</button>
+  <h2 id="modalTitle">Login</h2>
+  <input id="authName" type="text" placeholder="Your full name" style="display:none"><input id="authEmail" type="email" placeholder="Email address">
+  <input id="authPassword" type="password" placeholder="Password">
+  <button class="btn primary full" id="authSubmit">Continue</button>
+  <p id="authMessage"></p>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+</body></html>
+
+
+========== app.js ==========
+const $=id=>document.getElementById(id);
+const supabaseClient=window.supabase?.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
+let currentWeather=null;
+
+function toast(message){
+ const el=$("toast");el.textContent=message;el.style.display="block";
+ setTimeout(()=>el.style.display="none",3500);
+}
+
+async function searchCity(city){
+ if(!city?.trim())return toast("Please enter a city name.");
+ try{
+  $("cityName").textContent="Searching...";
+  const geo=await fetch("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(city)+"&count=1&language=en&format=json");
+  const gd=await geo.json();
+  if(!gd.results?.length)throw Error("City not found. Try another name.");
+  const place=gd.results[0];
+  const url=`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max&timezone=auto&forecast_days=7`;
+  const response=await fetch(url);
+  if(!response.ok)throw Error("Weather service unavailable.");
+  const data=await response.json();currentWeather=data;
+  const c=data.current;
+  $("cityName").textContent=place.name+", "+(place.country||"");
+  $("weatherDescription").textContent=weatherText(c.weather_code);
+  $("temperature").textContent=Math.round(c.temperature_2m)+"¬∞";
+  $("feelsLike").textContent=Math.round(c.apparent_temperature)+"¬∞";
+  $("humidity").textContent=c.relative_humidity_2m+"%";
+  $("wind").textContent=c.wind_speed_10m+" km/h";
+  $("uv").textContent=data.daily.uv_index_max[0]??"--";
+  renderForecast(data.daily);
+  $("alertHistory").textContent="Last weather update: "+new Date().toLocaleString();
+  toast("Weather updated successfully.");
+ }catch(e){$("cityName").textContent="Weather unavailable";toast(e.message);}
+}
+
+function weatherText(code){
+ if(code===0)return "Clear sky";
+ if([1,2,3].includes(code))return "Partly cloudy";
+ if([45,48].includes(code))return "Fog";
+ if([51,53,55,61,63,65,80,81,82].includes(code))return "Rain";
+ if([71,73,75,77,85,86].includes(code))return "Snow";
+ if([95,96,99].includes(code))return "Thunderstorm";
+ return "Changing conditions";
+}
+
+function renderForecast(daily){
+ $("forecastGrid").innerHTML=daily.time.map((day,i)=>`
+ <article><strong>${new Date(day+"T12:00:00").toLocaleDateString("en",{weekday:"short",day:"numeric"})}</strong>
+ <h2>${weatherText(daily.weather_code[i])}</h2>
+ <p>‚Üë ${Math.round(daily.temperature_2m_max[i])}¬∞ &nbsp; ‚Üì ${Math.round(daily.temperature_2m_min[i])}¬∞</p>
+ <small>UV Index: ${daily.uv_index_max[i]}</small></article>`).join("");
+}
+
+$("searchBtn").onclick=()=>searchCity($("cityInput").value);
+$("cityInput").addEventListener("keydown",e=>{if(e.key==="Enter")searchCity($("cityInput").value)});
+
+$("locationBtn").onclick=()=>{
+ if(!navigator.geolocation)return toast("Location is not supported.");
+ navigator.geolocation.getCurrentPosition(async p=>{
+  try{
+   const r=await fetch(`https://geocoding-api.open-meteo.com/v1/reverse?latitude=${p.coords.latitude}&longitude=${p.coords.longitude}&language=en&format=json`);
+   const d=await r.json();
+   const place=d.results?.[0];
+   if(place)searchCity(place.name);
+   else toast("Could not identify your city.");
+  }catch{toast("Location lookup failed.");}
+ },()=>toast("Please allow location permission."));
+};
+
+let mode="login";
+function openModal(type){
+ mode=type;$("modalTitle").textContent=type==="login"?"Welcome Back":"Create Account";$("authName").style.display=type==="signup"?"":"none";
+ $("authMessage").textContent="";$("authModal").classList.add("show");
+}
+$("loginBtn").onclick=()=>openModal("login");
+$("signupBtn").onclick=()=>openModal("signup");
+$("closeModal").onclick=()=>$("authModal").classList.remove("show");
+
+$("authSubmit").onclick=async()=>{
+ const email=$("authEmail").value.trim(),password=$("authPassword").value;
+ if(!email||!password)return $("authMessage").textContent="Enter email and password.";
+ if(!supabaseClient)return $("authMessage").textContent="Supabase configuration unavailable.";
+ $("authMessage").textContent="Please wait...";
+ try{
+  const result=mode==="signup"
+   ?await supabaseClient.auth.signUp({email,password,options:{data:{full_name:$("authName").value.trim()}}})
+   :await supabaseClient.auth.signInWithPassword({email,password});
+  if(result.error)throw result.error;
+  $("authMessage").textContent=mode==="signup"?"Account created. Check your email if confirmation is required.":"Login successful!";
+  if(result.data.user)$("userName").textContent=result.data.user.email;
+  if(mode==="login")setTimeout(()=>$("authModal").classList.remove("show"),1200);
+ }catch(e){$("authMessage").textContent=e.message;}
+};
+
+const favorites=JSON.parse(localStorage.getItem("wg_favorites")||"[]");
+function renderFavorites(){
+ $("favoriteList").innerHTML=favorites.map(x=>`<p>‚≠ê ${escapeText(x)} <button data-city="${escapeText(x)}">View</button></p>`).join("");
+ $("favoriteList").querySelectorAll("button").forEach(b=>b.onclick=()=>searchCity(b.dataset.city));
+}
+function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+$("favoriteBtn").onclick=()=>{
+ const city=$("favoriteCity").value.trim();
+ if(!city)return toast("Enter a city first.");
+ if(!favorites.includes(city)){favorites.push(city);localStorage.setItem("wg_favorites",JSON.stringify(favorites));}
+ $("favoriteCity").value="";renderFavorites();toast("Favourite city saved.");
+};
+renderFavorites();
+
+$("savePreferences").onclick=()=>{
+ const prefs={browser:$("browserAlerts").checked,email:$("emailAlerts").checked};
+ localStorage.setItem("wg_preferences",JSON.stringify(prefs));
+ if(prefs.browser&&"Notification"in window&&Notification.permission==="default")Notification.requestPermission();
+ toast("Preferences saved on this browser.");
+};
+const saved=JSON.parse(localStorage.getItem("wg_preferences")||"{}");
+$("browserAlerts").checked=!!saved.browser;
+$("emailAlerts").checked=!!saved.email;
+
+(async()=>{
+ if(supabaseClient){
+  const {data}=await supabaseClient.auth.getSession();
+  if(data.session?.user)$("userName").textContent=data.session.user.email;
+ }
+ searchCity("Jamshedpur");
+})();
+
+// WEATHERGUARD AUTH UI FIX
+(async()=>{
+ const client=window.supabase?.createClient
+ ? window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY)
+ : null;
+ if(!client)return;
+
+ const login=document.getElementById("loginBtn");
+ const signup=document.getElementById("signupBtn");
+ const name=document.getElementById("userName");
+ if(!login||!signup||!name)return;
+
+ const logout=document.createElement("button");
+ logout.id="logoutBtn";
+ logout.className="btn outline";
+ logout.textContent="Logout";
+ logout.style.display="none";
+ signup.after(logout);
+
+ const render=(user)=>{
+  login.style.display=user?"none":"";
+  signup.style.display=user?"none":"";
+  logout.style.display=user?"":"none";
+  name.textContent=user?"Welcome, "+(user.user_metadata?.full_name||user.user_metadata?.name||user.user_metadata?.display_name||user.email?.split("@")[0]||"User")+"!":"";
+ };
+
+ logout.onclick=async()=>{
+  logout.disabled=true;
+  const {error}=await client.auth.signOut();
+  logout.disabled=false;
+  if(error)alert(error.message);
+ };
+
+ client.auth.onAuthStateChange((event,session)=>render(session?.user||null));
+ const {data,error}=await client.auth.getSession();
+ if(!error)render(data.session?.user||null);
+
+})();
+
+========== config.js ==========
+window.SUPABASE_URL="https://wlpqjuxzowrfryclwwfk.supabase.co";
+window.SUPABASE_ANON_KEY="sb_publishable_SNFcRDAttYF4NotqpkWsPg_7pgJKI6l";
+
+
+========== style.css ==========
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#071426;--panel:#10243b;--cyan:#31d9ef;--text:#f1f8ff;--muted:#9bb0c7}
+html{scroll-behavior:smooth}
+body{font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+a{text-decoration:none;color:inherit}
+.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 6%;background:#08182beF;border-bottom:1px solid #25415d}
+.brand{font-size:23px;font-weight:800}.brand span:last-child{color:var(--cyan)}
+.brand-icon{color:#ffd76b}
+nav{display:flex;gap:24px;color:var(--muted);font-size:14px}
+nav a:hover{color:var(--cyan)}
+.auth-actions{display:flex;gap:10px;align-items:center}
+.btn{border:0;border-radius:9px;padding:11px 18px;font-weight:700;cursor:pointer;display:inline-block}
+.primary{background:linear-gradient(110deg,#20c6dc,#3789ee);color:#061527}
+.outline{background:transparent;color:var(--cyan);border:1px solid #31d9ef}
+.hero{min-height:470px;padding:75px 9%;display:flex;align-items:center;justify-content:space-between;gap:40px;background:radial-gradient(ellipse at 75% 45%,#16466a,#071426 60%)}
+.hero-content{max-width:560px}.eyebrow{font-size:11px;letter-spacing:3px;color:var(--cyan);font-weight:800}
+h1{font-size:clamp(42px,6vw,70px);line-height:1.12;margin:20px 0}
+h1 span{color:var(--cyan)}
+.hero-content p,.search-section p{color:var(--muted);margin-bottom:25px}
+.hero-art{width:310px;height:280px;position:relative;border-radius:50%;background:radial-gradient(circle,#174d70,#0b2036 65%,transparent 70%)}
+.sun{position:absolute;width:95px;height:95px;border-radius:50%;background:#ffd66b;top:48px;left:105px;box-shadow:0 0 65px #ffcc5a}
+.cloud{position:absolute;background:#d9eff8;border-radius:50px;width:150px;height:45px;box-shadow:20px 5px 35px #78c5dd}
+.cloud:before,.cloud:after{content:"";position:absolute;background:inherit;border-radius:50%;width:65px;height:65px;top:-30px;left:25px}
+.cloud:after{left:75px;top:-20px;width:48px;height:48px}
+.cloud-one{top:130px;left:35px}.cloud-two{top:185px;left:110px;transform:scale(.7);opacity:.8}
+.hero-temp{position:absolute;bottom:4px;right:0;font-size:32px;font-weight:800}
+.hero-temp small{display:block;font-size:11px;color:var(--muted)}
+section{padding:65px 8%}
+.search-section{display:flex;justify-content:space-between;align-items:center;gap:25px}
+h2{font-size:30px;margin:8px 0 12px}
+.search-box{display:flex;gap:8px;flex-wrap:wrap}
+input:not([type=checkbox]){background:#091a2d;border:1px solid #31506c;color:white;padding:13px;border-radius:8px;outline:none;min-width:170px}
+input:focus{border-color:var(--cyan)}
+.weather-card{margin:0 8%;padding:30px;background:linear-gradient(125deg,#143c5d,#10243b);border:1px solid #28607b;border-radius:20px}
+.weather-main{display:flex;justify-content:space-between;align-items:center}
+#cityName{font-size:23px;font-weight:700}.weather-main p{color:var(--muted)}
+.temperature{font-size:65px;font-weight:800;color:var(--cyan)}
+.weather-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-top:25px}
+.weather-stats div,.feature-card,.safety-grid article{background:#0b1c30;padding:20px;border:1px solid #24425d;border-radius:13px}
+.weather-stats span{display:block;color:var(--muted);font-size:13px}
+.weather-stats strong{font-size:20px}
+.section-heading{display:flex;justify-content:space-between}
+.forecast-grid,.feature-grid,.safety-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:17px;margin-top:25px}
+.forecast-grid>*,.feature-card{background:var(--panel);padding:20px;border:1px solid #25445f;border-radius:13px}
+.feature-card>span{font-size:30px}.feature-card h3,.safety-grid h3{margin:10px 0}
+.feature-card p,.safety-grid p{color:var(--muted);font-size:14px}
+.safety-grid{grid-template-columns:repeat(3,1fr)}
+.account-section{background:#0a1b2e}
+.account-section .feature-card input{margin:10px 0}
+.account-section label{font-size:14px;color:var(--muted)}
+footer{text-align:center;padding:35px;color:var(--muted);border-top:1px solid #203b55}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:30;align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}
+.modal-content{position:relative;background:#10243b;border:1px solid #31d9ef;border-radius:16px;padding:30px;width:min(400px,100%)}
+.modal-content input{display:block;width:100%;margin:15px 0}
+.close{position:absolute;right:15px;top:10px;background:none;border:0;color:white;font-size:25px;cursor:pointer}
+.full{width:100%}
+#authMessage{color:var(--cyan);margin-top:12px}
+.toast{position:fixed;bottom:22px;right:22px;background:#1b4260;border:1px solid var(--cyan);border-radius:10px;padding:15px 22px;z-index:40;display:none;max-width:90%}
+@media(max-width:1050px){.forecast-grid,.feature-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.topbar{flex-wrap:wrap;padding:14px 5%}nav{order:3;width:100%;justify-content:space-between;gap:8px;font-size:12px}.hero{padding:55px 7%;flex-direction:column;align-items:flex-start}.hero-art{align-self:center;max-width:100%}.search-section{flex-direction:column;align-items:flex-start}.search-box{width:100%}.search-box input{flex:1;min-width:0}.weather-card{margin:0 5%;padding:20px}.weather-stats{grid-template-columns:repeat(2,1fr)}section{padding:48px 6%}.forecast-grid,.feature-grid,.safety-grid{grid-template-columns:1fr 1fr}h2{font-size:25px}}
+@media(max-width:420px){.forecast-grid,.feature-grid,.safety-grid{grid-template-columns:1fr}.temperature{font-size:48px}.auth-actions .btn{padding:8px 12px;font-size:12px}}
+
+
+========== src\main.js ==========
+import "./style.css";
+import { supabase } from "./services/supabase.js";
+
+document.querySelector("#app").innerHTML = `
+  <header>
+    <h2>??? WeatherGuard</h2>
+    <p>Smart Weather Alert System</p>
+  </header>
+  <main>
+    <section class="hero">
+      <h1>Weather Intelligence for Everyone</h1>
+      <p>Check live weather and stay prepared for severe conditions.</p>
+      <div class="search">
+        <input id="city" placeholder="Enter city name..." />
+        <button id="search">Search Weather</button>
+      </div>
+    </section>
+    <section id="weather" class="panel">
+      <h2>Welcome to WeatherGuard</h2>
+      <p>Search a city to view its weather.</p>
+    </section>
+    <section class="panel">
+      <h2>Weather Safety</h2>
+      <p>Get weather warnings and prepare for changing conditions.</p>
+    </section>
+  </main>
+`;
+
+document.querySelector("#search").addEventListener("click", async () => {
+  const city = document.querySelector("#city").value.trim();
+  if (!city) {
+    alert("Please enter a city name.");
+    return;
+  }
+
+  const box = document.querySelector("#weather");
+  box.innerHTML = "<p>Loading weather...</p>";
+
+  try {
+    const geo = await fetch(
+      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`
+    );
+    const places = await geo.json();
+
+    if (!places.results?.length) throw new Error("City not found.");
+
+    const place = places.results[0];
+    const response = await fetch(
+      `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7`
+    );
+    const data = await response.json();
+    const current = data.current;
+
+    box.innerHTML = `
+      <h2>${place.name}, ${place.country}</h2>
+      <h1>${Math.round(current.temperature_2m)}∞C</h1>
+      <p>Feels like ${current.apparent_temperature}∞C</p>
+      <p>Humidity: ${current.relative_humidity_2m}%</p>
+      <p>Wind: ${current.wind_speed_10m} km/h</p>
+      <p>Precipitation: ${current.precipitation} mm</p>
+      <h3>7-Day Forecast</h3>
+      ${data.daily.time.map((day, i) => `
+        <p>${day}: ${data.daily.temperature_2m_min[i]}∞C ñ ${data.daily.temperature_2m_max[i]}∞C | Rain chance: ${data.daily.precipitation_probability_max[i]}%</p>
+      `).join("")}
+    `;
+  } catch (error) {
+    box.innerHTML = `<p>${error.message}</p>`;
+  }
+});
+
+console.log("WeatherGuard initialized. Supabase:", !!supabase);
+
+
+========== src\style.css ==========
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#071426;color:#f2f7ff}
+header{padding:22px 7%;background:#0d2038;border-bottom:1px solid #203c5e}
+header h2{margin:0;color:#48d9f3}
+header p{color:#a9bfd6}
+main{max-width:1100px;margin:auto;padding:30px 20px}
+.hero,.panel{background:#10243d;border:1px solid #234665;border-radius:20px;padding:28px;margin-bottom:22px}
+.hero h1{font-size:clamp(28px,5vw,48px)}
+.hero p,.panel p{color:#b8cbe0;line-height:1.7}
+.search{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1;min-width:180px;padding:15px;border-radius:10px;border:1px solid #45627e;background:#071426;color:white}
+button{padding:15px 22px;border:0;border-radius:10px;background:#28bcd9;color:#061426;font-weight:bold;cursor:pointer}
+button:hover{background:#72e4f5}
+#weather h1{font-size:52px;color:#48d9f3}
+@media(max-width:600px){.hero,.panel{padding:20px}.search{flex-direction:column}button{width:100%}}
+
+
+========== src\services\supabase.js ==========
+import { createClient } from "@supabase/supabase-js";
+
+const url = import.meta.env.VITE_SUPABASE_URL;
+const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+
+if (!url || !key) {
+  throw new Error("Supabase configuration missing.");
+}
+
+export const supabase = createClient(url, key);
+

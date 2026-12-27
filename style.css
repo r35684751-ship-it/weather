@@ -1,0 +1,187 @@
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#071426;--panel:#10243b;--cyan:#31d9ef;--text:#f1f8ff;--muted:#9bb0c7}
+html{scroll-behavior:smooth}
+body{font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+a{text-decoration:none;color:inherit}
+.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 6%;background:#08182beF;border-bottom:1px solid #25415d}
+.brand{font-size:23px;font-weight:800}.brand span:last-child{color:var(--cyan)}
+.brand-icon{color:#ffd76b}
+nav{display:flex;gap:24px;color:var(--muted);font-size:14px}
+nav a:hover{color:var(--cyan)}
+.auth-actions{display:flex;gap:10px;align-items:center}
+.btn{border:0;border-radius:9px;padding:11px 18px;font-weight:700;cursor:pointer;display:inline-block}
+.primary{background:linear-gradient(110deg,#20c6dc,#3789ee);color:#061527}
+.outline{background:transparent;color:var(--cyan);border:1px solid #31d9ef}
+.hero{min-height:470px;padding:75px 9%;display:flex;align-items:center;justify-content:space-between;gap:40px;background:radial-gradient(ellipse at 75% 45%,#16466a,#071426 60%)}
+.hero-content{max-width:560px}.eyebrow{font-size:11px;letter-spacing:3px;color:var(--cyan);font-weight:800}
+h1{font-size:clamp(42px,6vw,70px);line-height:1.12;margin:20px 0}
+h1 span{color:var(--cyan)}
+.hero-content p,.search-section p{color:var(--muted);margin-bottom:25px}
+.hero-art{width:310px;height:280px;position:relative;border-radius:50%;background:radial-gradient(circle,#174d70,#0b2036 65%,transparent 70%)}
+.sun{position:absolute;width:95px;height:95px;border-radius:50%;background:#ffd66b;top:48px;left:105px;box-shadow:0 0 65px #ffcc5a}
+.cloud{position:absolute;background:#d9eff8;border-radius:50px;width:150px;height:45px;box-shadow:20px 5px 35px #78c5dd}
+.cloud:before,.cloud:after{content:"";position:absolute;background:inherit;border-radius:50%;width:65px;height:65px;top:-30px;left:25px}
+.cloud:after{left:75px;top:-20px;width:48px;height:48px}
+.cloud-one{top:130px;left:35px}.cloud-two{top:185px;left:110px;transform:scale(.7);opacity:.8}
+.hero-temp{position:absolute;bottom:4px;right:0;font-size:32px;font-weight:800}
+.hero-temp small{display:block;font-size:11px;color:var(--muted)}
+section{padding:65px 8%}
+.search-section{display:flex;justify-content:space-between;align-items:center;gap:25px}
+h2{font-size:30px;margin:8px 0 12px}
+.search-box{display:flex;gap:8px;flex-wrap:wrap}
+input:not([type=checkbox]){background:#091a2d;border:1px solid #31506c;color:white;padding:13px;border-radius:8px;outline:none;min-width:170px}
+input:focus{border-color:var(--cyan)}
+.weather-card{margin:0 8%;padding:30px;background:linear-gradient(125deg,#143c5d,#10243b);border:1px solid #28607b;border-radius:20px}
+.weather-main{display:flex;justify-content:space-between;align-items:center}
+#cityName{font-size:23px;font-weight:700}.weather-main p{color:var(--muted)}
+.temperature{font-size:65px;font-weight:800;color:var(--cyan)}
+.weather-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-top:25px}
+.weather-stats div,.feature-card,.safety-grid article{background:#0b1c30;padding:20px;border:1px solid #24425d;border-radius:13px}
+.weather-stats span{display:block;color:var(--muted);font-size:13px}
+.weather-stats strong{font-size:20px}
+.section-heading{display:flex;justify-content:space-between}
+.forecast-grid,.feature-grid,.safety-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:17px;margin-top:25px}
+.forecast-grid>*,.feature-card{background:var(--panel);padding:20px;border:1px solid #25445f;border-radius:13px}
+.feature-card>span{font-size:30px}.feature-card h3,.safety-grid h3{margin:10px 0}
+.feature-card p,.safety-grid p{color:var(--muted);font-size:14px}
+.safety-grid{grid-template-columns:repeat(3,1fr)}
+.account-section{background:#0a1b2e}
+.account-section .feature-card input{margin:10px 0}
+.account-section label{font-size:14px;color:var(--muted)}
+footer{text-align:center;padding:35px;color:var(--muted);border-top:1px solid #203b55}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:30;align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}
+.modal-content{position:relative;background:#10243b;border:1px solid #31d9ef;border-radius:16px;padding:30px;width:min(400px,100%)}
+.modal-content input{display:block;width:100%;margin:15px 0}
+.close{position:absolute;right:15px;top:10px;background:none;border:0;color:white;font-size:25px;cursor:pointer}
+.full{width:100%}
+#authMessage{color:var(--cyan);margin-top:12px}
+.toast{position:fixed;bottom:22px;right:22px;background:#1b4260;border:1px solid var(--cyan);border-radius:10px;padding:15px 22px;z-index:40;display:none;max-width:90%}
+@media(max-width:1050px){.forecast-grid,.feature-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.topbar{flex-wrap:wrap;padding:14px 5%}nav{order:3;width:100%;justify-content:space-between;gap:8px;font-size:12px}.hero{padding:55px 7%;flex-direction:column;align-items:flex-start}.hero-art{align-self:center;max-width:100%}.search-section{flex-direction:column;align-items:flex-start}.search-box{width:100%}.search-box input{flex:1;min-width:0}.weather-card{margin:0 5%;padding:20px}.weather-stats{grid-template-columns:repeat(2,1fr)}section{padding:48px 6%}.forecast-grid,.feature-grid,.safety-grid{grid-template-columns:1fr 1fr}h2{font-size:25px}}
+@media(max-width:420px){.forecast-grid,.feature-grid,.safety-grid{grid-template-columns:1fr}.temperature{font-size:48px}.auth-actions .btn{padding:8px 12px;font-size:12px}}
+
+/* Premium Favourite Cities */
+.favorite-city-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;margin:12px 0;background:linear-gradient(110deg,#102b45,#13233a);border:1px solid #28607b;border-radius:13px;flex-wrap:wrap}
+.favorite-city-name{font-size:17px;font-weight:800;color:#54dcf4;letter-spacing:.3px}
+.favorite-actions{display:flex;gap:8px}
+.favorite-actions .btn{padding:8px 13px}
+#cityName{display:inline-block;font-size:30px;font-weight:850;color:#55e4ff;text-shadow:0 0 15px #28b9e955;letter-spacing:.4px}
+
+/* ================= WEATHERGUARD ALERT AND DETAIL UI ================= */
+
+.wg-clickable {
+    cursor: pointer;
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    position: relative;
+}
+
+.wg-clickable:hover,
+.wg-clickable:focus-visible {
+    transform: translateY(-5px);
+    border-color: var(--cyan);
+    box-shadow: 0 10px 30px #20c6dc22;
+    outline: none;
+}
+
+.wg-read-more {
+    display: block;
+    color: var(--cyan);
+    font-weight: 800;
+    font-size: 13px;
+    margin-top: 15px;
+}
+
+.wg-detail-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: #020914dd;
+    backdrop-filter: blur(8px);
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+
+.wg-detail-overlay.show {
+    display: flex;
+}
+
+.wg-detail-panel {
+    width: min(540px, 100%);
+    max-height: 85vh;
+    overflow-y: auto;
+    position: relative;
+    background: linear-gradient(145deg, #153652, #0b1c30);
+    border: 1px solid var(--cyan);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 20px 70px #0009;
+}
+
+.wg-detail-panel h2 {
+    color: var(--cyan);
+    margin: 12px 0;
+}
+
+.wg-detail-panel p {
+    color: var(--muted);
+    margin-bottom: 15px;
+}
+
+.wg-detail-panel ul {
+    padding-left: 22px;
+    margin: 15px 0 24px;
+}
+
+.wg-detail-panel li {
+    margin: 10px 0;
+    color: var(--text);
+}
+
+.wg-detail-close {
+    position: absolute;
+    right: 15px;
+    top: 8px;
+    color: white;
+    background: none;
+    border: 0;
+    font-size: 30px;
+    cursor: pointer;
+}
+
+.wg-detail-done {
+    width: 100%;
+}
+
+.wg-history-item {
+    padding: 12px;
+    margin: 10px 0;
+    background: #102b45;
+    border: 1px solid #28607b;
+    border-radius: 10px;
+}
+
+.wg-history-item strong {
+    color: var(--cyan);
+}
+
+.wg-history-item p {
+    font-size: 13px;
+    color: var(--text);
+    margin: 4px 0;
+}
+
+.wg-history-item small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+@media(max-width:500px) {
+    .wg-detail-panel {
+        padding: 24px 19px;
+    }
+}
+
+/* ================= END WEATHERGUARD UI ================= */

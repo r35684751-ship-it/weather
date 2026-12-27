@@ -1,0 +1,125 @@
+﻿const $=id=>document.getElementById(id);
+const supabaseClient=window.supabase?.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
+let currentWeather=null;
+
+function toast(message){
+ const el=$("toast");el.textContent=message;el.style.display="block";
+ setTimeout(()=>el.style.display="none",3500);
+}
+
+async function searchCity(city){
+ if(!city?.trim())return toast("Please enter a city name.");
+ try{
+  $("cityName").textContent="Searching...";
+  const geo=await fetch("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(city)+"&count=1&language=en&format=json");
+  const gd=await geo.json();
+  if(!gd.results?.length)throw Error("City not found. Try another name.");
+  const place=gd.results[0];
+  const url=`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max&timezone=auto&forecast_days=7`;
+  const response=await fetch(url);
+  if(!response.ok)throw Error("Weather service unavailable.");
+  const data=await response.json();currentWeather=data;
+  const c=data.current;
+  $("cityName").textContent=place.name+", "+(place.country||"");
+  $("weatherDescription").textContent=weatherText(c.weather_code);
+  $("temperature").textContent=Math.round(c.temperature_2m)+"°";
+  $("feelsLike").textContent=Math.round(c.apparent_temperature)+"°";
+  $("humidity").textContent=c.relative_humidity_2m+"%";
+  $("wind").textContent=c.wind_speed_10m+" km/h";
+  $("uv").textContent=data.daily.uv_index_max[0]??"--";
+  renderForecast(data.daily);
+  $("alertHistory").textContent="Last weather update: "+new Date().toLocaleString();
+  toast("Weather updated successfully.");
+ }catch(e){$("cityName").textContent="Weather unavailable";toast(e.message);}
+}
+
+function weatherText(code){
+ if(code===0)return "Clear sky";
+ if([1,2,3].includes(code))return "Partly cloudy";
+ if([45,48].includes(code))return "Fog";
+ if([51,53,55,61,63,65,80,81,82].includes(code))return "Rain";
+ if([71,73,75,77,85,86].includes(code))return "Snow";
+ if([95,96,99].includes(code))return "Thunderstorm";
+ return "Changing conditions";
+}
+
+function renderForecast(daily){
+ $("forecastGrid").innerHTML=daily.time.map((day,i)=>`
+ <article><strong>${new Date(day+"T12:00:00").toLocaleDateString("en",{weekday:"short",day:"numeric"})}</strong>
+ <h2>${weatherText(daily.weather_code[i])}</h2>
+ <p>↑ ${Math.round(daily.temperature_2m_max[i])}° &nbsp; ↓ ${Math.round(daily.temperature_2m_min[i])}°</p>
+ <small>UV Index: ${daily.uv_index_max[i]}</small></article>`).join("");
+}
+
+$("searchBtn").onclick=()=>searchCity($("cityInput").value);
+$("cityInput").addEventListener("keydown",e=>{if(e.key==="Enter")searchCity($("cityInput").value)});
+
+$("locationBtn").onclick=()=>{
+ if(!navigator.geolocation)return toast("Location is not supported.");
+ navigator.geolocation.getCurrentPosition(async p=>{
+  try{
+   const r=await fetch(`https://geocoding-api.open-meteo.com/v1/reverse?latitude=${p.coords.latitude}&longitude=${p.coords.longitude}&language=en&format=json`);
+   const d=await r.json();
+   const place=d.results?.[0];
+   if(place)searchCity(place.name);
+   else toast("Could not identify your city.");
+  }catch{toast("Location lookup failed.");}
+ },()=>toast("Please allow location permission."));
+};
+
+let mode="login";
+function openModal(type){
+ mode=type;$("modalTitle").textContent=type==="login"?"Welcome Back":"Create Account";
+ $("authMessage").textContent="";$("authModal").classList.add("show");
+}
+$("loginBtn").onclick=()=>openModal("login");
+$("signupBtn").onclick=()=>openModal("signup");
+$("closeModal").onclick=()=>$("authModal").classList.remove("show");
+
+$("authSubmit").onclick=async()=>{
+ const email=$("authEmail").value.trim(),password=$("authPassword").value;
+ if(!email||!password)return $("authMessage").textContent="Enter email and password.";
+ if(!supabaseClient)return $("authMessage").textContent="Supabase configuration unavailable.";
+ $("authMessage").textContent="Please wait...";
+ try{
+  const result=mode==="signup"
+   ?await supabaseClient.auth.signUp({email,password})
+   :await supabaseClient.auth.signInWithPassword({email,password});
+  if(result.error)throw result.error;
+  $("authMessage").textContent=mode==="signup"?"Account created. Check your email if confirmation is required.":"Login successful!";
+  if(result.data.user)$("userName").textContent=result.data.user.email;
+  if(mode==="login")setTimeout(()=>$("authModal").classList.remove("show"),1200);
+ }catch(e){$("authMessage").textContent=e.message;}
+};
+
+const favorites=JSON.parse(localStorage.getItem("wg_favorites")||"[]");
+function renderFavorites(){
+ $("favoriteList").innerHTML=favorites.map(x=>`<p>⭐ ${escapeText(x)} <button data-city="${escapeText(x)}">View</button></p>`).join("");
+ $("favoriteList").querySelectorAll("button").forEach(b=>b.onclick=()=>searchCity(b.dataset.city));
+}
+function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+$("favoriteBtn").onclick=()=>{
+ const city=$("favoriteCity").value.trim();
+ if(!city)return toast("Enter a city first.");
+ if(!favorites.includes(city)){favorites.push(city);localStorage.setItem("wg_favorites",JSON.stringify(favorites));}
+ $("favoriteCity").value="";renderFavorites();toast("Favourite city saved.");
+};
+renderFavorites();
+
+$("savePreferences").onclick=()=>{
+ const prefs={browser:$("browserAlerts").checked,email:$("emailAlerts").checked};
+ localStorage.setItem("wg_preferences",JSON.stringify(prefs));
+ if(prefs.browser&&"Notification"in window&&Notification.permission==="default")Notification.requestPermission();
+ toast("Preferences saved on this browser.");
+};
+const saved=JSON.parse(localStorage.getItem("wg_preferences")||"{}");
+$("browserAlerts").checked=!!saved.browser;
+$("emailAlerts").checked=!!saved.email;
+
+(async()=>{
+ if(supabaseClient){
+  const {data}=await supabaseClient.auth.getSession();
+  if(data.session?.user)$("userName").textContent=data.session.user.email;
+ }
+ searchCity("Jamshedpur");
+})();
